@@ -1,0 +1,3 @@
+# Verified VICIdial v2.14-712c (build 250326-2032) source artifact used to build this patch.
+# Deployment must independently prove that the target source has this exact hash.
+11489C8C83E23A19E53C8CBC7DCEAB5A77CDD06000F9C393CBB103F2C8D339F7  www/agc/vicidial.php

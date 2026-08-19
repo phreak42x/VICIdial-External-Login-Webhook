@@ -1,0 +1,63 @@
+--- a/www/agc/vicidial.php
++++ b/www/agc/vicidial.php
+@@ -1082,6 +1082,8 @@
+ 	require('options.php');
+ 	}
+ 
++require_once('agc_external_login_webhook.php');
++
+ ##### BEGIN Define colors and logo #####
+ $SSmenu_background='015B91';
+ $SSframe_background='D9E6FE';
+@@ -2828,6 +2830,38 @@
+ 				}
+ 			### END - CHECK TO SEE IF SHIFT ENFORCEMENT IS ENABLED AND AGENT IS OUTSIDE OF THEIR SHIFTS, IF SO, OUTPUT ERROR
+ 
++			### BEGIN - OPTIONAL EXTERNAL LOGIN AUTHORIZATION WEBHOOK
++			# This final authorization gate runs before vicidial_user_log and
++			# vicidial_live_agents writes, after standard native login checks.
++			$external_login_webhook_config=vicidial_external_login_webhook_database_config($link,array(
++				'enabled'=>(int)(isset($external_login_webhook_enabled) ? $external_login_webhook_enabled : 0),
++				'url'=>(string)(isset($external_login_webhook_url) ? $external_login_webhook_url : ''),
++				'secret'=>(string)(isset($external_login_webhook_secret) ? $external_login_webhook_secret : ''),
++				'connect_timeout'=>(int)(isset($external_login_webhook_connect_timeout) ? $external_login_webhook_connect_timeout : 2),
++				'timeout'=>(int)(isset($external_login_webhook_timeout) ? $external_login_webhook_timeout : 3),
++				'fail_open'=>(int)(isset($external_login_webhook_fail_open) ? $external_login_webhook_fail_open : 1),
++				'enforcement_mode'=>(string)(isset($external_login_webhook_enforcement_mode) ? $external_login_webhook_enforcement_mode : 'ADVISORY'),
++				));
++			$external_login_webhook_notice='';
++			if (($VDloginDISPLAY < 1) && ((int)$external_login_webhook_config['enabled'] > 0))
++				{
++				$external_login_decision=vicidial_external_login_webhook_authorize($external_login_webhook_config,array(
++					'user'=>$VUuser,
++					'client_ip'=>$ip,
++					'campaign'=>$VD_campaign,
++					'phone_login'=>$phone_login,
++					'server_ip'=>$server_ip,
++					));
++				if (empty($external_login_decision['allow']))
++					{
++					$VDloginDISPLAY=1;
++					$VDdisplayMESSAGE=$external_login_decision['message']."<br />";
++					}
++				else if (!empty($external_login_decision['message']))
++					{$external_login_webhook_notice=$external_login_decision['message'];}
++				}
++			### END - OPTIONAL EXTERNAL LOGIN AUTHORIZATION WEBHOOK
++
+ 			### BEGIN find any custom field labels ###
+ 			$label_title =				_QXZ(" Title");
+ 			$label_first_name =			_QXZ("First");
+@@ -21432,6 +21466,12 @@
+ 	function begin_all_refresh()
+ 		{
+ 		<?php if ( ($HK_statuses_camp > 0) && ($user_level>=$HKuser_level) && ($VU_hotkeys_active > 0) ) {echo "document.onkeypress = hotkeypress;\n";} ?>
++		<?php
++		if (!empty($external_login_webhook_notice))
++			{
++			$external_login_webhook_notice_json=json_encode($external_login_webhook_notice,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
++			echo "setTimeout(function(){alert_box($external_login_webhook_notice_json);},750);\n";
++			} ?>
+ 		<?php	echo $INSERT_first_onload; ?>
+ 		all_refresh();
+ 		}

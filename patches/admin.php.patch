@@ -1,0 +1,16 @@
+--- a/www/vicidial/admin.php
++++ b/www/vicidial/admin.php
+@@ -50218,6 +50218,13 @@
+ 	echo "<TD><a href=\"$PHP_SELF?ADD=1000000000000\"><img src=\"images/icon_conferences.png\" border=0 width=42 height=42 valign=middle> </a></TD>\n";
+ 	echo "<TD><a href=\"$PHP_SELF?ADD=1000000000000\" STYLE=\"text-decoration:none;\"><SPAN $subhead_font> "._QXZ("Conferences")." </SPAN></a></TD>\n";
+ 	echo "</TR>\n";
++	if ( ($LOGuser_level >= 9) and ($LOGmodify_servers > 0) )
++		{
++		echo "<TR CLASS=\"adminmenu_style_selected\""; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='admin_external_login_webhook.php';\"";} echo ">\n";
++		echo "<TD><a href=\"admin_external_login_webhook.php\"><img src=\"images/icon_settingscontainer.png\" border=0 width=42 height=42 valign=middle> </a></TD>\n";
++		echo "<TD><a href=\"admin_external_login_webhook.php\" STYLE=\"text-decoration:none;\"><SPAN $subhead_font> "._QXZ("Customizations / Mods")." </SPAN><BR><FONT FACE=\"ARIAL,HELVETICA\" size=1>"._QXZ("External Login Webhook")."</FONT></a></TD>\n";
++		echo "</TR>\n";
++		}
+ 	echo "<TR CLASS=\"adminmenu_style_selected\""; if ($SSadmin_row_click > 0) {echo " onclick=\"window.document.location='$PHP_SELF?ADD=311111111111111';\"";} echo ">\n";
+ 	echo "<TD><a href=\"$PHP_SELF?ADD=311111111111111\"><img src=\"images/icon_settings.png\" border=0 width=42 height=42 valign=middle> </a></TD>\n";
+ 	echo "<TD><a href=\"$PHP_SELF?ADD=311111111111111\" STYLE=\"text-decoration:none;\"><SPAN $subhead_font> "._QXZ("System Settings")." </SPAN></a></TD>\n";

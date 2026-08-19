@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Show runtimes
+        run: |
+          php --version
+          python3 --version
+
+      - name: PHP syntax
+        run: |
+          find src examples tests scripts -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Behavioral and public-boundary tests
+        run: |
+          php tests/run.php
+          php scripts/verify.php
+
+      - name: Reproducible release
+        run: |
+          python3 scripts/build-release.py
+          python3 scripts/build-release.py --check

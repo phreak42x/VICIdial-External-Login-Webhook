@@ -1,0 +1,11 @@
+/dist/
+/.idea/
+/.vscode/
+/.env
+/.env.*
+!/examples/**/*.env.example
+*.log
+*.swp
+*~
+__pycache__/
+*.pyc
